@@ -1,0 +1,14 @@
+source /home/eda/env/init.csh
+source /etc/profile.d/cshrc.lsf
+module load vcs/U-2023.03-SP2-fix_SV
+module load verdi/U-2023.03-SP2_SV
+
+setenv DESIGNWARE_HOME /home/eda/synopsys/vc-vip-1/dwc
+setenv PROJ_DWVIP /project/Public/common_verify/dwvip/R-2021.03/design_dir_1
+
+# for vso.ai
+setenv CSO_HOME ${VCS_HOME}/cso
+
+#setenv ROOT    ${PWD}
+#setenv VERIF   ${ROOT}/verif
+#setenv RTL     ${ROOT}/design

@@ -1,0 +1,7 @@
+--Mapping default work directory
+WORK > DEFAULT
+DEFAULT : ./work
+--Library Mapping
+work_uvm : ./work_uvm
+work_dut : ./work_dut
+work_tb : ./work_tb
