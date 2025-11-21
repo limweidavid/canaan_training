@@ -20,7 +20,7 @@ class fifo_sequence extends uvm_sequence #(fifo_sequence_item);
              wr_req = fifo_sequence_item::type_id::create("wr_req");   
             // wr_req.wr_en = 1;
             // wr_req.rd_en = 0;
-            assert(wr_req.randomize() with {wr_en == 1; rd_en == 0; wr_len == 4;});
+            assert(wr_req.randomize() with {wr_en == 1; rd_en == 0; wr_len == 4; use_cb_fifo == 1;});
             `uvm_info("SEQ", $sformatf("Generating write transaction: %s", wr_req.convert2string()), UVM_HIGH)
             start_item(wr_req);
             finish_item(wr_req);
@@ -31,7 +31,7 @@ class fifo_sequence extends uvm_sequence #(fifo_sequence_item);
             rd_req = fifo_sequence_item::type_id::create("rd_req");
             // rd_req.rd_en = 1;
             // rd_req.wr_en = 0;
-            assert(rd_req.randomize() with {rd_en == 1; wr_en == 0; rd_len == 4;});
+            assert(rd_req.randomize() with {rd_en == 1; wr_en == 0; rd_len == 4; use_cb_fifo == 1;});
             `uvm_info("SEQ", $sformatf("Generating read transaction"), UVM_HIGH)
             start_item(rd_req);
             finish_item(rd_req);

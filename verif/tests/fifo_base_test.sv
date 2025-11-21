@@ -2,6 +2,7 @@ class fifo_base_test extends uvm_test;
     `uvm_component_utils(fifo_base_test)
     
     fifo_env env;
+    my_fifo_cb cb;
 
     function new(string name="fifo_base_test", uvm_component parent=null);
         super.new(name, parent);
@@ -12,6 +13,15 @@ class fifo_base_test extends uvm_test;
 
         // Create environment
         env = fifo_env::type_id::create("env", this);
+
+        // create callback
+        cb = my_fifo_cb::type_id::create("cb");
+    endfunction
+
+    function void connect_phase(uvm_phase phase);
+        super.connect_phase(phase);
+        // register callback
+        uvm_callbacks#(fifo_driver, fifo_driver_callback)::add(env.agent.drv, cb);
     endfunction
 
     function void end_of_elaboration_phase(uvm_phase phase);

@@ -2,6 +2,7 @@
 
 class fifo_driver extends uvm_driver #(fifo_sequence_item);
     `uvm_component_utils(fifo_driver)
+    `uvm_register_cb(fifo_driver, fifo_driver_callback)
 
     virtual fifo_if#(`FIFO_DATA_WIDTH) vif;
 
@@ -24,6 +25,7 @@ class fifo_driver extends uvm_driver #(fifo_sequence_item);
 
    task main_phase(uvm_phase phase);
     fifo_sequence_item req;
+    bit[`FIFO_DATA_WIDTH-1:0]           data;  
 
     forever begin
         wait(vif.rstn == 1);
@@ -32,9 +34,14 @@ class fifo_driver extends uvm_driver #(fifo_sequence_item);
 
         if (req.wr_en) begin
             repeat (req.wr_len) begin
-                @(posedge vif.clk);
-                vif.wr_en   <= 1;
-                vif.wr_data <= {$urandom(), $urandom()}[`FIFO_DATA_WIDTH-1:0]; 
+                data = {$urandom(), $urandom()}[`FIFO_DATA_WIDTH-1:0]; 
+                if (req.use_cb_fifo) begin
+                    `uvm_do_callbacks(fifo_driver, fifo_driver_callback, pre_drive_write(data,req))
+                end else begin
+                    @(posedge vif.clk);
+                    vif.wr_en   <= 1;
+                    vif.wr_data <= data;
+                end            
             end
             @(posedge vif.clk);
             vif.wr_en <= 0;
@@ -44,8 +51,12 @@ class fifo_driver extends uvm_driver #(fifo_sequence_item);
         
         if (req.rd_en) begin
             repeat (req.rd_len) begin
-                @(posedge vif.clk);
-                vif.rd_en <= 1;
+                if (req.use_cb_fifo) begin
+                    `uvm_do_callbacks(fifo_driver, fifo_driver_callback, pre_drive_read(req.rd_data,req))
+                end else begin
+                    @(posedge vif.clk);
+                    vif.rd_en <= 1;
+                end
             end
             @(posedge vif.clk);
             vif.rd_en <= 0;

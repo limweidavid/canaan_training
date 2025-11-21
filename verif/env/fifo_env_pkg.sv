@@ -11,10 +11,12 @@ package fifo_env_pkg;
   `include "fifo_sequence_item.sv"
   `include "fifo_agent_config.sv"
   `include "fifo_sequencer.sv"
+  `include "fifo_driver_callback.sv"
   `include "fifo_driver.sv"
   `include "fifo_monitor.sv"
   `include "fifo_agent.sv"
 
+  `include "my_fifo_cb.sv"
   `include "fifo_scoreboard.sv"
   `include "fifo_env_config.sv"
   `include "fifo_env.sv"
