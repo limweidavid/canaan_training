@@ -11,6 +11,7 @@
     wire rd_en;
     wire [`FIFO_DATA_WIDTH-1:0] rd_data;
     wire empty;
+    wire [`FIFO_DATA_WIDTH-1:0] reg_rdata;
 
     fifo_top #(
         .WIDTH(`FIFO_DATA_WIDTH)

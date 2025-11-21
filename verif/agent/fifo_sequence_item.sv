@@ -8,6 +8,8 @@ class fifo_sequence_item extends uvm_sequence_item;
     rand int unsigned wr_len = 1;
     rand int unsigned rd_len = 1;
     
+    bit is_ral = 0;
+
     // Add transaction timing information
     time transaction_time;
     

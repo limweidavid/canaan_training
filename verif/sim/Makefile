@@ -1,5 +1,7 @@
 .SILENT:
 
+TEST ?= fifo_txrx_test
+
 # Robust path setup
 export REPO_ROOT := $(shell cd ../.. && pwd)
 export DV_ROOT := ${REPO_ROOT}/verif
@@ -106,10 +108,10 @@ build: clean
 	+vcs+lic+wait
 
 run:
-	./simv ${CODE_COV} ${ICO_CMD} +UVM_TESTNAME=fifo_txrx_test -l run.log -seed 0
+	./simv ${CODE_COV} ${ICO_CMD} +UVM_TESTNAME=${TEST} -l run.log -seed 0
 
 rungui:
-	$(LSF_CMD) ${CODE_COV} ./simv +UVM_TESTNAME=fifo_txrx_test -gui -l run.log
+	$(LSF_CMD) ${CODE_COV} ./simv +UVM_TESTNAME=${TEST} -gui -l run.log
 
 buildrun: build run
 

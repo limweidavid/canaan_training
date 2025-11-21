@@ -15,6 +15,10 @@ package fifo_env_pkg;
   `include "fifo_monitor.sv"
   `include "fifo_agent.sv"
 
+  `include "fifo_reg.sv"
+  `include "fifo_reg_adapter.sv"
+  `include "fifo_reg_block.sv"
+
   `include "fifo_scoreboard.sv"
   `include "fifo_env_config.sv"
   `include "fifo_env.sv"

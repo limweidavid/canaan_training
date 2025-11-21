@@ -34,7 +34,10 @@ class fifo_driver extends uvm_driver #(fifo_sequence_item);
             repeat (req.wr_len) begin
                 @(posedge vif.clk);
                 vif.wr_en   <= 1;
-                vif.wr_data <= {$urandom(), $urandom()}[`FIFO_DATA_WIDTH-1:0]; 
+                if (req.is_ral)
+                    vif.wr_data <= req.wr_data;
+                else
+                    vif.wr_data <= {$urandom(), $urandom()}[`FIFO_DATA_WIDTH-1:0]; 
             end
             @(posedge vif.clk);
             vif.wr_en <= 0;
@@ -43,16 +46,26 @@ class fifo_driver extends uvm_driver #(fifo_sequence_item);
         end
         
         if (req.rd_en) begin
-            repeat (req.rd_len) begin
+            if (req.is_ral) begin
                 @(posedge vif.clk);
                 vif.rd_en <= 1;
+                @(posedge vif.clk);
+                vif.rd_en <= 0;
+                @(negedge vif.clk);
+                req.rd_data = vif.rd_data;
             end
-            @(posedge vif.clk);
-            vif.rd_en <= 0;
-            // vif.rd_data <= 0;
+            else begin
+                repeat (req.rd_len) begin
+                    @(posedge vif.clk);
+                    vif.rd_en <= 1;
+                end
+                @(posedge vif.clk);
+                vif.rd_en <= 0;
+                // vif.rd_data <= 0;
+            end
         end
 
-        seq_item_port.item_done();
+        seq_item_port.item_done(req);
     end
     
 endtask
