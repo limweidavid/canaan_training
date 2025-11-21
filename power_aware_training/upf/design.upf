@@ -1,0 +1,158 @@
+#set_scope tb_top
+#set_design_top top
+#
+## Top-level power domain
+#create_power_domain PD_TOP -elements {dut}
+#
+#create_supply_port VDD -domain PD_TOP
+#create_supply_port VSS -domain PD_TOP
+#create_supply_net  VDD_net
+#create_supply_net  VSS_net
+#
+#connect_supply_net VDD_net -ports {VDD}
+#connect_supply_net VSS_net -ports {VSS}
+#
+#
+## Always-on domain
+#create_power_domain PD_AON -elements {top}
+#
+#
+## Switchable domain
+#create_power_domain PD_SW -elements {dut/u_sw_block}
+#
+#
+## Switchable domain supply
+#create_supply_net VDD_SW_net
+#create_supply_port VDD_SW -domain PD_TOP
+#connect_supply_net VDD_SW_net -ports {VDD_SW}
+#
+#
+## Power switch
+#create_power_switch PSW_SW \
+#  -domain PD_SW \
+#  -input_supply_port  {VDD_in  VDD_net} \
+#  -output_supply_port {VDD_out VDD_SW_net} \
+#  -control_port {sw_ctrl dut.sw_power_good} \
+#  -on_state {ON  sw_ctrl 1} \
+#  -off_state {OFF sw_ctrl 0}
+#
+#
+## Isolation SW → AON
+#set_isolation ISO_SW_TO_AON \
+#  -domain PD_SW \
+#  -elements {dut/u_sw_block/sw_status_int} \
+#  -isolation_signal dut.sw_power_good \
+#  -isolation_state {sw_power_good 0} \
+#  -clamp_value 0 \
+#  -applies_to outputs
+#
+#
+## Level shifter AON → SW
+#set_level_shifter LS_AON_TO_SW \
+#  -domains {PD_AON PD_SW} \
+#  -direction in \
+#  -elements {dut/in_cmd}
+#
+#
+## Retention
+#set_retention RET_STATE \
+#  -domain PD_SW \
+#  -retention_cells {dut/u_sw_block/state_reg} \
+#  -save_signal dut.sw_power_good \
+#  -restore_signal dut.sw_power_good
+#
+#
+## Power state table
+#create_power_state_table PST {
+#    {AON_ON_SW_ON  {PD_AON => ON PD_SW => ON}}
+#    {AON_ON_SW_OFF {PD_AON => ON PD_SW => OFF}}
+#}
+#
+
+
+# -------------------------------
+# Set top-level scope to testbench
+# -------------------------------
+set_design_top top
+set_scope .
+
+# -------------------------------
+# Create Power Domains
+# -------------------------------
+
+# Always-ON domain: entire dut
+create_power_domain top -include_scope
+
+# Switchable domain: only u_sw_block inside dut
+create_power_domain PD_SW -elements {u_sw_block}
+
+# -------------------------------
+# Create power nets & ports
+# -------------------------------
+create_supply_port VDD -domain top
+create_supply_port VSS -domain top
+
+create_supply_net VDD_net
+create_supply_net VSS_net
+
+
+# dut uses the AON VDD/VSS
+connect_supply_net VDD_net -ports VDD
+connect_supply_net VSS_net -ports VSS
+
+
+create_supply_net VDD_SW_net
+
+# SW domain uses a switched supply net
+connect_supply_net VDD_SW_net -ports u_sw_block.VDD_SW
+
+# -------------------------------
+# Create the simplest power switch
+# -------------------------------
+create_power_switch PSW_SW \
+  -domain PD_SW \
+  -input_supply_port  {in  VDD_net} \
+  -output_supply_port {out VDD_SW_net} \
+  -control_port {ctrl sw_power_good} \
+  -on_state  {ON in {ctrl}} \
+  -off_state {OFF {!ctrl}}
+
+
+# -------------------------------
+# Isolation
+# -------------------------------
+set_isolation ISO_SW_TO_AON \
+  -domain PD_SW \
+  -isolation_power_net VDD_net \
+  -isolation_ground_net VSS_net \
+  -clamp_value 1 \
+  -elements {u_sw_block/isol_op_raw}
+
+set_isolation_control ISO_SW_TO_AON \
+  -domain PD_SW \
+  -isolation_signal iso_en \
+  -isolation_sense high \
+  -location parent
+
+
+# ---------------------------------------
+# Retention setup
+# ---------------------------------------
+set_retention RET_STATE \
+  -domain PD_SW \
+  -elements {u_sw_block/state_reg} \
+  -retention_power_net VDD_net \
+  -retention_ground_net VSS_net
+
+set_retention_control RET_STATE \
+  -domain PD_SW \
+  -save_signal {save high} \
+  -restore_signal {restore high} 
+
+# -------------------------------
+# Optional: Power state table
+# -------------------------------
+#create_power_state_table PST {
+#    {SW_ON  {PD_SW => ON}}
+#    {SW_OFF {PD_SW => OFF}}
+#}

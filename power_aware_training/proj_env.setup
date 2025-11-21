@@ -1,0 +1,82 @@
+#! /bin/csh
+
+source /home/eda/env/init.csh
+source /etc/profile.d/cshrc.lsf
+
+# Tool versions
+#module load k800/1.0
+#module load spyglass/T-2022.06-SP2-5-O
+module load spyglass/S-2021.09-1
+module load vcs/U-2023.03-SP2-fix_SV
+#module load vcs/T-2022.06-A
+module load verdi/U-2023.03-SP2_SV
+#module load verdi/T-2022.06-A
+#module load avsbus_vip/2024
+#module load avsbus_vip/20241025
+#module load avsbus_vip/20241208
+#module load avsbus_vip/2025.1
+module load avsbus_vip/20250207
+
+# DESIGNWARE
+#setenv DESIGNWARE_HOME /home/eda/synopsys/vc-vip-1/dwc #modified by zzh. 250821. License Error.
+setenv DESIGNWARE_HOME /eda/synopsys/vc-vip-M/dwc
+#setenv PROJ_DWVIP /project/Public/common_verify/dwvip/R-2021.03/design_dir_1 #modified by zzh. 250905. License Error.
+setenv PROJ_DWVIP /project/Public/common_verify/dwvip/R-2021.03/design_dir_2
+
+# RiscV gcc-elf
+setenv TOOL_EXTENSION /project/Public/common_verify/toolchain/Xuantie-900-gcc-elf-newlib-x86_64-V2.10.1-c908sf/bin
+setenv LLVM_TOOL_CHAIN /project/Public/common_verify/toolchain/llvm-2.0/build/llvm/build/bin/
+setenv GCC_TOOL_CHAIN  /project/Public/common_verify/toolchain/llvm-2.0/build/newlib-Centos7-medany/newlib
+#setenv GCC_TOOL  /project/Public/common_verify/toolchain/llvm-2.0/build/llvm/newlib
+setenv TOOL_EXTENSION_E907 /project/Public/common_verify/toolchain/Xuantie-900-gcc-elf-newlib-x86_64-V2.2.5/bin
+setenv TOOL_OCD /project/Develop/Maix4/SW/rvcpu/zhangdongxue/work_cache/install/openocd/bin/
+setenv LD_LIBRARY_PATH  /usr/local/gcc-12.2.0/lib64:$LD_LIBRARY_PATH #gcc update by zzh. 250829.
+setenv PATH ${DESIGNWARE_HOME}:$PATH
+setenv PATH ${TOOL_EXTENSION}:$PATH
+setenv PATH ${TOOL_EXTENSION_E907}:$PATH
+setenv PATH ${TOOL_OCD}:$PATH
+setenv PATH /usr/local/gcc-12.2.0/bin:$PATH #gcc update by zzh. 250829.
+
+# Env variables
+set    PROJ_DEV = ${PWD}
+setenv MAIX4_DESIGN                      ${PROJ_DEV}/maix4_soc_design
+setenv MAIX4_DESIGN_RTL                  ${PROJ_DEV}/maix4_soc_design/rtl
+setenv MAIX4_MEM_PATH                    /project/Public/Techlib/S4/mem/maix4-mem
+setenv MAIX4_VERIF                       ${PROJ_DEV}/verif
+setenv MAIX4_VERIF_MODULE                ${MAIX4_VERIF}/module
+setenv MAIX4_VERIF_SUBSYS                ${MAIX4_VERIF}/subsystem
+setenv MAIX4_VERIF_SOC                   ${MAIX4_VERIF}/soc
+setenv VERIF_COMMON                      ${MAIX4_VERIF}/common
+setenv VERIF_COMMON_TOOL                 ${MAIX4_VERIF}/common/tool
+setenv VERIF_COMMON_INC                  ${MAIX4_VERIF}/common/inc
+setenv VERIF_COMMON_INC_VIP              ${VERIF_COMMON_INC}/vip
+setenv VERIF_MISC                        ${MAIX4_VERIF}/misc
+setenv VERIF_FIRMWARE                    ${VERIF_MISC}/firmware
+setenv CRUN                              ${VERIF_COMMON_TOOL}/crun/crun.py
+setenv CLEAN_JOB                         ${VERIF_COMMON_TOOL}/crun/clean_job.py
+setenv C908_TOOL                         ${VERIF_COMMON_TOOL}/Xuantie/C908
+setenv C908_LIB                          ${C908_TOOL}/lib
+setenv C908_BIN                          ${C908_TOOL}/bin
+setenv E907_TOOL                         ${VERIF_COMMON_TOOL}/Xuantie/E907
+setenv E907_LIB                          ${E907_TOOL}/lib
+setenv E907_BIN                          ${E907_TOOL}/bin
+
+setenv DESIGN_RTL_DUMMY                  ${VERIF_MISC}/rtl_dummy
+setenv SOC_VERIF_SHARE                   /project/Develop/Maix4/SOC/soc_verify/share
+setenv SW_PAT                            ${SOC_VERIF_SHARE}/software_pat
+
+#-------------------------------------
+# Module
+#-------------------------------------
+# Env: debug
+setenv PROJ_DEBUG_DEV                    ${MAIX4_VERIF_MODULE}/debug_env
+setenv PROJ_DEBUG_SIM                    ${PROJ_DEBUG_DEV}/sim
+setenv PROJ_DEBUG_LST                    ${PROJ_DEBUG_SIM}/list
+setenv PROJ_DEBUG_CTRL                   ${PROJ_DEBUG_SIM}/ctrl_file
+# Env: gpio
+setenv PROJ_GPIO_DEV                     ${MAIX4_VERIF_MODULE}/gpio_env
+setenv PROJ_GPIO_SIM                     ${PROJ_GPIO_DEV}/sim
+setenv PROJ_GPIO_LST                     ${PROJ_GPIO_SIM}/list
+setenv PROJ_GPIO_CTRL                    ${PROJ_GPIO_SIM}/ctrl_file
+# Env: uart
+se
